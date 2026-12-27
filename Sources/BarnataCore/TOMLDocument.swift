@@ -52,7 +52,11 @@ public struct TOMLDocument: Equatable {
             lines[existing] = TOMLLine.replacingValue(in: lines[existing], with: value.literal)
             return
         }
-        let lastEntry = table.body.last { !lines[$0].trimmingCharacters(in: .whitespaces).isEmpty }
+        // A comment after the last entry usually describes the next table
+        let lastEntry = table.body.last {
+            let line = lines[$0].trimmingCharacters(in: .whitespaces)
+            return !line.isEmpty && !line.hasPrefix("#")
+        }
         lines.insert("\(TOMLEncode.key(key)) = \(value.literal)", at: lastEntry.map { $0 + 1 } ?? table.body.lowerBound)
     }
 

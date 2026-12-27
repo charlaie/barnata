@@ -37,7 +37,7 @@ In **General**, all three permission rows need a green check before kanata can s
   />
 </p>
 
-**Configs** holds your kanata config files. Press `+` to add one. Each entry is a preset: a name, one `.kbd` file, and an icon per layer. To pull in configuration from more than one `.kbd` file, use kanata's [`include` keyword](https://github.com/jtroo/kanata/blob/main/docs/config.adoc#include-other-files).
+**Configs** holds your kanata config files. Press `+` to add one. Each entry is a preset: a name, one `.kbd` file, and an icon per layer. Turn on **Start automatically** for the one preset that should start whenever Barnata opens. To pull in configuration from more than one `.kbd` file, use kanata's [`include` keyword](https://github.com/jtroo/kanata/blob/main/docs/config.adoc#include-other-files).
 
 Layer icons are [SF Symbols](https://developer.apple.com/sf-symbols/). The picker shows a curated set, but you may search for any symbol name.
 
@@ -75,7 +75,7 @@ extra_args = ["--debug"]      # only kanata's logging and startup flags are acce
 
 [presets.Colemak]
 kanata_config = "~/.config/kanata/colemak.kbd"
-autorun = true                # at most one preset may set this
+autorun = true                # start when Barnata opens, at most one preset may set this
 
 [presets.Colemak.layer_icons]
 "*" = "keyboard"

@@ -279,6 +279,11 @@ private struct ConfigDetail: View {
                         Button("Show in Finder") { model.reveal(entry.path) }
                     }
                 }
+                Toggle("Start automatically", isOn: Binding(
+                    get: { entry.autorun },
+                    set: { model.setAutorun($0, for: entry) }
+                ))
+                .help("Only one config can start automatically")
             }
 
             Section("Layers") {

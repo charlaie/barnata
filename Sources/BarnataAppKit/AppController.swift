@@ -275,7 +275,12 @@ public final class AppController: NSObject, NSApplicationDelegate {
         }
         // A preset that is missing because the config is broken is worth another try once it is fixed
         let name = presetToStartAfterUpdate ?? config?.autorunPreset?.name
-        guard let name, let preset = config?.preset(named: name) else { return }
+        guard let name else {
+            // Autorun turned on after this is for the next launch
+            didAttemptAutostart = state.configError == nil
+            return
+        }
+        guard let preset = config?.preset(named: name) else { return }
         presetToStartAfterUpdate = nil
         didAttemptAutostart = true
         start(preset)

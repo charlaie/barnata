@@ -12,6 +12,7 @@ public enum ConfigWriter {
     public static let presetsTableName = "presets"
     public static let layerIconsTableName = "layer_icons"
     public static let kanataConfigKey = "kanata_config"
+    public static let autorunKey = "autorun"
 
     public static func setting(_ key: Key, to value: Bool, in text: String) -> String {
         var document = TOMLDocument(text)
@@ -53,6 +54,24 @@ public enum ConfigWriter {
 
     public static func renamePreset(_ name: String, to newName: String, in document: inout TOMLDocument) {
         document.renameTable(at: presetPath(name), to: presetPath(newName), render: renderPath)
+    }
+
+    /// Makes one preset the autorun preset, or none when `name` is nil.
+    /// The loader rejects a file with two autorun presets, so the others are switched off.
+    public static func setAutorunPreset(_ name: String?, in document: inout TOMLDocument) {
+        var edited = document
+        for other in edited.childTableNames(of: [presetsTableName])
+        where other != name && edited.hasKey(autorunKey, inTable: presetPath(other)) {
+            edited.set(.bool(false), forKey: autorunKey, inTable: presetPath(other))
+        }
+        if let name {
+            edited.set(.bool(true), forKey: autorunKey, inTable: presetPath(name))
+        }
+
+        // A line edit cannot reach a preset written inline, so an edit that did not take is dropped
+        let config = try? ConfigLoader.parse(edited.text, directory: URL(fileURLWithPath: "/"))
+        guard let config, config.autorunPreset?.name == name else { return }
+        document = edited
     }
 
     /// Sets one layer's icon, or clears it when `symbol` is nil.

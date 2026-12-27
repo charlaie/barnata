@@ -154,6 +154,40 @@ final class SettingsModelTests: XCTestCase {
         XCTAssertEqual(SettingsTab.allCases.map(\.title), ["General", "Configs"])
     }
 
+    // MARK: - Autorun
+
+    func testOnlyOneConfigCanStartAutomatically() throws {
+        let first = try writeConfigFile(named: "a.kbd", layers: ["base"])
+        let second = try writeConfigFile(named: "b.kbd", layers: ["base"])
+        let model = try makeModel()
+        model.add(first)
+        model.add(second)
+        XCTAssertEqual(model.entries.map(\.autorun), [false, false])
+
+        model.setAutorun(true, for: model.entries[0])
+        XCTAssertEqual(model.entries.map(\.autorun), [true, false])
+
+        model.setAutorun(true, for: model.entries[1])
+        XCTAssertEqual(model.entries.map(\.autorun), [false, true])
+        XCTAssertNil(model.configError)
+
+        model.setAutorun(false, for: model.entries[1])
+        XCTAssertEqual(model.entries.map(\.autorun), [false, false])
+        XCTAssertNil(model.errorMessage)
+    }
+
+    func testAnAutorunChangeThatCannotBeWrittenIsReported() throws {
+        let toml = """
+        [presets]
+        Inline = { kanata_config = "/nope/missing.kbd", autorun = true }
+        """
+        let model = try makeModel(toml)
+        model.setAutorun(false, for: model.entries[0])
+
+        XCTAssertNotNil(model.errorMessage)
+        XCTAssertEqual(try text(), toml)
+    }
+
     // MARK: - Icons
 
     func testSettingAnIconWritesASymbolNameIntoThePreset() throws {

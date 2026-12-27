@@ -182,6 +182,83 @@ final class PresetWritingTests: XCTestCase {
         XCTAssertTrue(result.contains("[presets.\"Home Row\"]"))
     }
 
+    func testTurningOnAutorunAddsTheKeyToThePresetsOwnTable() throws {
+        let text = """
+        [presets."P"]
+        kanata_config = "/tmp/a.kbd"
+
+        [presets."P".layer_icons]
+        base = "command"
+        """
+        let result = edit(text) { ConfigWriter.setAutorunPreset("P", in: &$0) }
+        XCTAssertEqual(
+            result,
+            """
+            [presets."P"]
+            kanata_config = "/tmp/a.kbd"
+            autorun = true
+
+            [presets."P".layer_icons]
+            base = "command"
+            """
+        )
+        XCTAssertEqual(try parseConfig(result).autorunPreset?.name, "P")
+    }
+
+    func testMovingAutorunTurnsItOffForThePreviousPreset() throws {
+        let text = """
+        [presets.A]
+        kanata_config = "/tmp/a.kbd"
+        autorun = true   # daily driver
+
+        [presets.B]
+        kanata_config = "/tmp/b.kbd"
+
+        [presets.C]
+        kanata_config = "/tmp/c.kbd"
+        """
+        let result = edit(text) { ConfigWriter.setAutorunPreset("B", in: &$0) }
+        XCTAssertEqual(
+            result,
+            """
+            [presets.A]
+            kanata_config = "/tmp/a.kbd"
+            autorun = false   # daily driver
+
+            [presets.B]
+            kanata_config = "/tmp/b.kbd"
+            autorun = true
+
+            [presets.C]
+            kanata_config = "/tmp/c.kbd"
+            """
+        )
+        XCTAssertEqual(try parseConfig(result).autorunPreset?.name, "B")
+    }
+
+    func testClearingAutorunLeavesNoAutorunPreset() throws {
+        let result = edit(fullConfigExample) { ConfigWriter.setAutorunPreset(nil, in: &$0) }
+        XCTAssertNil(try parseConfig(result).autorunPreset)
+    }
+
+    func testAutorunForAPresetNoLongerInTheFileChangesNothing() {
+        let result = edit(fullConfigExample) { ConfigWriter.setAutorunPreset("Gone", in: &$0) }
+        XCTAssertEqual(result, fullConfigExample)
+    }
+
+    func testAutorunIsLeftAloneWhenAPresetIsWrittenInline() {
+        let text = """
+        [presets]
+        A = { kanata_config = "/tmp/a.kbd", autorun = true }
+
+        [presets.B]
+        kanata_config = "/tmp/b.kbd"
+        """
+        for name in ["A", "B", nil] {
+            XCTAssertEqual(edit(text) { ConfigWriter.setAutorunPreset(name, in: &$0) }, text)
+        }
+    }
+
     func testTheFirstIconEditMaterializesTheInheritedDefaults() throws {
         let result = edit(fullConfigExample) {
             ConfigWriter.setLayerIcon(

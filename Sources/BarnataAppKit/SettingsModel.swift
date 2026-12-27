@@ -227,6 +227,13 @@ public final class SettingsModel: ObservableObject {
         selectionDidChange()
     }
 
+    public func setAutorun(_ value: Bool, for entry: ConfigEntry) {
+        apply { ConfigWriter.setAutorunPreset(value ? entry.name : nil, in: &$0) }
+        if errorMessage == nil, entries.first(where: { $0.id == entry.id })?.autorun != value {
+            errorMessage = "Cannot change autorun for \(entry.name). Inline presets must be edited in \(configURL.lastPathComponent)."
+        }
+    }
+
     public func reveal(_ path: String) {
         NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
     }

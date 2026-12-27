@@ -27,6 +27,28 @@ final class TOMLDocumentTests: XCTestCase {
         """)
     }
 
+    func testANewKeyLandsAboveACommentForTheNextTable() {
+        var document = TOMLDocument("""
+        [presets.A]
+        kanata_config = "/tmp/a.kbd"
+
+        # about B
+        [presets.B]
+        kanata_config = "/tmp/b.kbd"
+        """)
+        document.set(.bool(true), forKey: "autorun", inTable: ["presets", "A"])
+
+        XCTAssertEqual(document.text, """
+        [presets.A]
+        kanata_config = "/tmp/a.kbd"
+        autorun = true
+
+        # about B
+        [presets.B]
+        kanata_config = "/tmp/b.kbd"
+        """)
+    }
+
     func testAQuotedTableNameIsMatchedByItsUnquotedPath() {
         var document = TOMLDocument("""
         [presets."My Config"]
